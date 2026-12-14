@@ -1,0 +1,13 @@
+{
+  "expo": {
+    "name": "Deni Music Lab",
+    "slug": "deni-music-native-lab",
+    "version": "6.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "dark",
+    "ios": {"bundleIdentifier": "com.denimusic.nativelab", "supportsTablet": true},
+    "android": {"package": "com.denimusic.nativelab"},
+    "plugins": [["expo-audio", {"enableBackgroundPlayback": true,"enableBackgroundRecording": false,"recordAudioAndroid": false,"microphonePermission": false}]]
+  }
+}

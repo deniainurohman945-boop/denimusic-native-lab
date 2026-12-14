@@ -1,0 +1,24 @@
+DENI MUSIC 5.1 — PLAYLIST EDITION (BETA)
+Basis: ZIP v5.0 Extended Catalog. Pemutar Audius dan Vercel Analytics dipertahankan. YouTube memakai pemutar video resmi, bukan audio extraction. Tidak ada Smart Offline.
+
+UPDATE PROJECT VERCEL YANG SAMA (tanpa PowerShell)
+1. Backup koleksi Audius JSON melalui Pengaturan aplikasi lama. Playlist YouTube versi ini tersimpan terpisah sebagai link lokal; backup JSON Audius tidak mencakup link tersebut.
+2. Ekstrak ZIP v5.1. Buka repo GitHub denimusic yang sudah terhubung ke Vercel project denimusicv41. Pada branch main, pilih Add file > Upload files. Masuk ke dalam folder ekstrak, pilih seluruh isinya dan drag & drop (bukan folder pembungkus). Root harus berisi api/, public/, package.json, vercel.json, README.txt. Commit changes langsung ke main. File lama style-v500.css dan youtube-v500.js yang masih ada di repo boleh dibiarkan karena HTML baru tidak memakainya; tidak perlu menghapus folder public/api yang lama secara manual.
+3. Vercel > Deployments: pastikan deployment baru berasal dari commit main, status Ready dan Production. Jangan Redeploy versi lama. Pengaturan tetap Framework Other; Root Directory ./; Output Directory public; Build dan Install Command Override OFF (vercel.json menetapkan command kosong). Jangan membuat project baru.
+4. API Key YOUTUBE_API_KEY yang sebelumnya disimpan di Environment Variables Production tetap digunakan. Tidak perlu input ulang atau bagikan key. Jika Google Cloud memakai Application restrictions None untuk Vercel tanpa IP keluar tetap, pastikan hanya YouTube Data API v3 yang diizinkan (API restrictions). None mengurangi keamanan: pantau quota, rotasi key bila bocor, pertimbangkan IP keluar tetap untuk produksi.
+5. Buka https://denimusicv41.vercel.app/ setelah deployment Ready. Tutup dan buka kembali PWA atau refresh. Home harus menampilkan 5.1 PLAYLIST EDITION. Service worker menggunakan cache shell versi baru; jangan hapus seluruh data situs kecuali sudah backup.
+
+IMPORT PLAYLIST
+- Buka Library > Playlist YouTube > Import, atau Home > Katalog YouTube.
+- Salin URL playlist Public/Unlisted YouTube atau YouTube Music yang memiliki parameter list. Tempel URL, beri nama sendiri (opsional), tekan Import playlist.
+- Maksimal 500 entri sumber (10 halaman, 50 entri per halaman) per impor. Deteksi duplikat berdasarkan ID video, lewati video yang ditandai private/deleted. Video yang tidak dapat di-embed karena wilayah/izin bisa tetap muncul; player akan menampilkan error. Tekan Berikutnya atau Buka di YouTube. Private, Mix dinamis dan playlist personal tertentu tidak didukung oleh API publik.
+- Tekan Simpan ke Library: link dan nama yang dipilih disimpan lokal (maks 100 playlist, tidak ada login/sinkronisasi perangkat). Saat dibuka kembali, isi playlist dimuat ulang dan mengikuti perubahan sumber. Tidak menyimpan video atau metadata permanen. Hapus melalui Library > Hapus.
+- Tekan Putar playlist, lalu Play pada video resmi pertama. Autoplay lagu berikutnya aktif default; toggle Acak, Ulang playlist, Autoplay sesuai keinginan. Autoplay mengikuti kebijakan browser dan hanya jika player terlihat. Jika browser memblokir autoplay, tekan Play. Kontrol dan iklan asli YouTube tetap ada. Pemutaran berhenti saat dialog ditutup, aplikasi masuk background atau Audius diputar; player dijeda bila tidak cukup terlihat. Tidak ada Dynamic Island/background playback yang dijanjikan untuk YouTube. Audius tetap memakai pemutar aslinya.
+
+KUOTA DAN KEAMANAN
+- Import memakai playlistItems.list, 1 unit/page, bukan search.list. 100 video memerlukan sekitar 2 request, 500 sekitar 10. Tidak mengambil metadata tambahan per lagu. Cache server/CDN 5 menit dan coalescing permintaan dalam instance. Rate limit cache miss playlist 24/menit/IP per instance, pencarian tetap 6/menit/IP per instance. Bukan batas global; monitor Google Cloud dan Vercel sebelum rilis publik. Endpoint publik dapat disalahgunakan. Video ditransfer langsung dari YouTube, Vercel menangani metadata dan file aplikasi.
+- Endpoint baru /api/youtube-playlist?id=ID_PLAYLIST dapat diuji (menggunakan kuota). 503: env belum tersedia; 404: playlist tidak dapat diakses atau function belum terdeploy; 429: kuota/rate limit; 502: akses/koneksi upstream. Jangan bagikan key.
+- Privacy & terms: public/privacy.html. Pemilik aplikasi harus memastikan kebijakan/kontak sesuai sebelum publikasi. Vercel Hobby hanya untuk penggunaan sesuai ketentuan.
+
+PENGUJIAN
+Node --check semua JS; validasi JSON, file dan ID HTML; tes mock API (pagination, cache, penanganan private/deleted, error, key tidak keluar), mock DOM (import lintas halaman, duplikat, save/reopen/delete, autoplay, shuffle, repeat, berhenti saat hidden). Pemutar Audius app-v500.js identik dengan ZIP v5.0. Pengujian browser penuh diblokir lingkungan (ERR_BLOCKED_BY_ADMINISTRATOR); belum diuji API asli, player asli, Service Worker update, iPhone/Android atau deployment Vercel asli. Tes langsung sebelum rilis publik.

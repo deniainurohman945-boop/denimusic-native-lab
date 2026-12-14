@@ -1,0 +1,36 @@
+import React, {useEffect, useState, useRef} from 'react';
+import {View, Text, TextInput, Pressable, ScrollView, StyleSheet, StatusBar, Alert, Linking, AppState} from 'react-native';
+import {SafeAreaProvider, SafeAreaView} from 'react-native-safe-area-context';
+import {useAudioPlayer, useAudioPlayerStatus, setAudioModeAsync} from 'expo-audio';
+import * as DocumentPicker from 'expo-document-picker';
+
+const DEMO = require('./assets/deni-test.mp3');
+const DEFAULT_WEB = 'https://denimusicv41.vercel.app';
+const stamp = n => { n=Math.max(0,Math.floor(Number(n)||0)); return `${Math.floor(n/60)}:${String(n%60).padStart(2,'0')}`; };
+function Btn({label, onPress, primary=false, disabled=false}) {return <Pressable accessibilityRole="button" disabled={disabled} onPress={onPress} style={({pressed})=>[s.btn, primary&&s.primary, (disabled||pressed)&&{opacity:0.5}]}><Text style={[s.btnText,primary&&{color:'#07180d'}]}>{label}</Text></Pressable>}
+function Lab(){
+  const player=useAudioPlayer(DEMO,{updateInterval:500});
+  const status=useAudioPlayerStatus(player);
+  const [title,setTitle]=useState('Deni Lab • Ambient Test');
+  const [ready,setReady]=useState(false),[error,setError]=useState(''),[loop,setLoop]=useState(true),[web,setWeb]=useState(DEFAULT_WEB),[lastEvent,setLastEvent]=useState('Belum keluar dari aplikasi');
+  const bgAt=useRef(null), busy=useRef(false);
+  useEffect(()=>{let active=true;setAudioModeAsync({playsInSilentMode:true,shouldPlayInBackground:true,interruptionMode:'doNotMix'}).then(()=>{if(active)setReady(true)}).catch(e=>{if(active)setError(String(e))});return()=>{active=false}},[]);
+  useEffect(()=>{player.loop=loop;},[loop,player]);
+  useEffect(()=>{const sub=AppState.addEventListener('change',state=>{if(state==='background'){bgAt.current=Date.now();}else if(state==='active'&&bgAt.current){setLastEvent(`Kembali setelah ${Math.round((Date.now()-bgAt.current)/1000)} detik di background. Periksa posisi audio.`);bgAt.current=null;}});return()=>sub.remove()},[]);
+  const showError=e=>setError(e?.message||String(e));
+  async function toggle(){if(!ready||busy.current)return;busy.current=true;try{setError('');if(status.playing){player.pause();return;}if(status.didJustFinish || (status.duration>0&&status.currentTime>=status.duration-0.1)){await player.seekTo(0);}player.setActiveForLockScreen(true,{title,artist:'Deni Music Native Lab',albumTitle:'Background playback experiment'});player.play();}catch(e){showError(e)}finally{busy.current=false}}
+  function replace(source,name){try{player.pause();player.setActiveForLockScreen(false);player.replace(source);player.loop=loop;setTitle(name);setError('');}catch(e){showError(e)}}
+  async function pick(){try{const result=await DocumentPicker.getDocumentAsync({type:'audio/*',copyToCacheDirectory:true});if(!result.canceled&&result.assets?.[0]){const a=result.assets[0];replace({uri:a.uri},a.name||'Audio pribadi');}}catch(e){showError(e)}}
+  async function seek(delta){try{await player.seekTo(Math.max(0,Math.min(status.duration||0,(status.currentTime||0)+delta)))}catch(e){showError(e)}}
+  async function openCatalog(){try{const u=new URL(web.trim());if(u.protocol!=='https:'||u.username||u.password||u.port||!u.hostname.endsWith('.vercel.app'))throw new Error('Masukkan alamat HTTPS project Vercel milikmu.');player.pause();player.setActiveForLockScreen(false);await Linking.openURL(u.href);}catch(e){Alert.alert('Tidak bisa membuka katalog',e.message||String(e));}}
+  const pct=status.duration?Math.min(100,100*(status.currentTime||0)/status.duration):0;
+  return <SafeAreaView style={s.safe}><StatusBar barStyle="light-content"/><ScrollView contentContainerStyle={s.content} keyboardShouldPersistTaps="handled">
+    <Text style={s.brand}>deni<Text style={{color:'#1ed760'}}>music.</Text></Text><Text style={s.eyebrow}>NATIVE LAB / 6.0 ALPHA</Text><Text style={s.h1}>Background playback</Text><Text style={s.muted}>Uji mesin audio native, bukan pemutar YouTube tersembunyi.</Text>
+    <View style={s.card}><View style={s.art}><Text style={s.note}>♫</Text></View><Text style={s.h2}>{title}</Text><Text style={s.muted}>{status.playing?'Sedang diputar':status.isLoaded?'Siap / dijeda':'Memuat audio'}</Text><View style={s.track}><View style={[s.fill,{width:`${pct}%`}]} /></View><View style={s.row}><Text style={s.muted}>{stamp(status.currentTime)}</Text><Text style={s.muted}>{stamp(status.duration)}</Text></View><Btn primary label={status.playing?'Ⅱ  Jeda':'▶  Putar audio'} onPress={toggle} disabled={!ready||!status.isLoaded}/><View style={s.controls}><Btn label="−15 detik" onPress={()=>seek(-15)}/><Btn label="+15 detik" onPress={()=>seek(15)}/><Btn label={loop?'Repeat ON':'Repeat OFF'} onPress={()=>setLoop(v=>!v)}/></View><Btn label="Pilih audio pribadi" onPress={pick}/><Btn label="Kembali ke audio demo" onPress={()=>replace(DEMO,'Deni Lab • Ambient Test')}/>{!!error&&<Text style={{color:'#ff9090'}}>{error}</Text>}</View>
+    <View style={s.card}><Text style={s.h2}>Pengujian perangkat</Text><Text style={s.muted}>Putar demo 3:30, kunci layar minimal 2 menit. Coba kontrol Play/Pause di lock screen, lalu sambungkan Bluetooth. Jangan force close aplikasi.</Text><Text style={s.green}>{lastEvent}</Text><Text style={s.muted}>Status sesi: {ready?'Konfigurasi audio aktif':'Belum siap'}. Keberhasilan nyata harus diuji di perangkat.</Text></View>
+    <View style={s.card}><Text style={s.h2}>Katalog YouTube & Audius</Text><Text style={s.muted}>Buka PWA Deni Music (versi lama atau deployment baru). Video YouTube tetap dimainkan di foreground. Mesin native hanya untuk audio demo atau file pribadi yang sah.</Text><TextInput accessibilityLabel="Alamat Deni Music" style={s.input} value={web} onChangeText={setWeb} autoCapitalize="none" autoCorrect={false} keyboardType="url"/><Btn label="Buka katalog web" onPress={openCatalog}/></View>
+    <Text style={s.muted}>Eksperimen terpisah • tidak mengubah project lama • tanpa API key di aplikasi.</Text>
+  </ScrollView></SafeAreaView>
+}
+export default function App(){return <SafeAreaProvider><Lab/></SafeAreaProvider>}
+const s=StyleSheet.create({safe:{flex:1,backgroundColor:'#101311'},content:{padding:20,gap:14,paddingBottom:32},brand:{fontSize:24,fontWeight:'900',color:'#fff'},eyebrow:{color:'#1ed760',fontSize:11,fontWeight:'700',letterSpacing:2},h1:{fontSize:31,fontWeight:'800',color:'#fff'},h2:{fontSize:20,fontWeight:'700',color:'#fff'},muted:{color:'#a7b6ad',fontSize:14,lineHeight:20},green:{color:'#1ed760',fontSize:14,lineHeight:20},card:{backgroundColor:'#1b211d',borderRadius:20,padding:16,gap:12},art:{height:150,borderRadius:14,backgroundColor:'#234831',alignItems:'center',justifyContent:'center'},note:{fontSize:70,color:'#1ed760'},row:{flexDirection:'row',justifyContent:'space-between'},controls:{flexDirection:'row',flexWrap:'wrap',gap:6},track:{height:5,borderRadius:4,backgroundColor:'#39463d',overflow:'hidden'},fill:{height:5,backgroundColor:'#1ed760'},btn:{backgroundColor:'#303b33',paddingVertical:12,paddingHorizontal:12,borderRadius:12,alignItems:'center'},primary:{backgroundColor:'#1ed760'},btnText:{color:'#fff',fontWeight:'700',fontSize:14},input:{color:'#fff',borderColor:'#526057',borderWidth:1,borderRadius:10,padding:12,fontSize:14}});
