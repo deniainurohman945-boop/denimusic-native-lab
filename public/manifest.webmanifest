@@ -1,8 +1,8 @@
 {
   "id": "./",
-  "name": "Deni Music Lab",
-  "short_name": "Deni Lab",
-  "description": "Deni Music \u2014 streaming musik online untuk Android dan iOS",
+  "name": "Deni Music iOS Lab",
+  "short_name": "Deni iOS Lab",
+  "description": "Deni Music \u2014 eksperimen audio iOS dan katalog musik",
   "lang": "id",
   "start_url": "./",
   "scope": "./",

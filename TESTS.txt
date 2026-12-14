@@ -1,0 +1,9 @@
+Pemeriksaan lokal 6.1:
+- node --check seluruh JavaScript web dan API: PASS.
+- JSON config, referensi file HTML, ID kontrol baru, file cache SW: PASS.
+- Endpoint YouTube search dan playlist identik byte dengan v6.0: PASS.
+- Simulasi AudioSession ada / tidak ada: PASS.
+- ffprobe durasi demo: 210.076735 detik.
+Belum diuji: build native Expo iOS/IPA, browser end-to-end, YouTube API nyata,
+pemutaran Safari/Home Screen, Dynamic Island, Bluetooth, handoff aplikasi YouTube
+Music. Tidak ada klaim bahwa seluruh katalog YouTube bisa background di Deni Music.

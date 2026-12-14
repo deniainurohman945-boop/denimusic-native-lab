@@ -1,13 +1,33 @@
 {
   "expo": {
-    "name": "Deni Music Lab",
+    "name": "Deni Music iOS Lab",
     "slug": "deni-music-native-lab",
-    "version": "6.0.0",
+    "version": "6.1.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "dark",
-    "ios": {"bundleIdentifier": "com.denimusic.nativelab", "supportsTablet": true},
-    "android": {"package": "com.denimusic.nativelab"},
-    "plugins": [["expo-audio", {"enableBackgroundPlayback": true,"enableBackgroundRecording": false,"recordAudioAndroid": false,"microphonePermission": false}]]
+    "ios": {
+      "bundleIdentifier": "com.denimusic.nativelab",
+      "supportsTablet": false,
+      "infoPlist": {
+        "UIBackgroundModes": [
+          "audio"
+        ]
+      }
+    },
+    "plugins": [
+      [
+        "expo-audio",
+        {
+          "enableBackgroundPlayback": true,
+          "enableBackgroundRecording": false,
+          "recordAudioAndroid": false,
+          "microphonePermission": false
+        }
+      ]
+    ],
+    "platforms": [
+      "ios"
+    ]
   }
 }
